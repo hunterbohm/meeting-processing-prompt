@@ -345,7 +345,7 @@ class Handler(BaseHTTPRequestHandler):
         data = body.encode()
         self.send_response(status)
         if location:
-            self.send_header("Location", location)
+            self.send_header("Location", urllib.parse.quote(location, safe=""))
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()

@@ -19,6 +19,7 @@ from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import review_form
 
@@ -100,6 +101,13 @@ class PrefixStrippingProxy(BaseHTTPRequestHandler):
 
 def setUpModule() -> None:
     review_form.Handler.log_message = lambda *args: None
+
+
+class RedirectTest(unittest.TestCase):
+    def test_location_is_one_encoded_path_segment(self):
+        handler = Mock(command="HEAD")
+        review_form.Handler._page(handler, 303, "", location="review/one\r\n")
+        handler.send_header.assert_any_call("Location", "review%2Fone%0D%0A")
 
 
 class ReviewFormTest(unittest.TestCase):
